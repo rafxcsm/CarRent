@@ -199,6 +199,7 @@ class VehicleController extends Controller
             ->where('rental_start', '<', $dateEnd)
             ->where('rental_end', '>', $dateStart->toDateTimeString())
             ->whereIn('status', ['pending', 'approved'])
+            ->whereNull('returned_at')
             ->get(['id', 'user_id', 'rental_start', 'status']);
 
         return response()->json([
@@ -232,7 +233,8 @@ class VehicleController extends Controller
                 ->where('client_id', $request->user()->client_id)
                 ->where('rental_start', '<', $dateEnd)
                 ->where('rental_end', '>', $dateStart->toDateTimeString())
-                ->whereIn('status', ['pending', 'approved']))
+                ->whereIn('status', ['pending', 'approved'])
+                ->whereNull('returned_at'))
             ->orderBy('brand')->orderBy('model')->get(['id', 'reg_no', 'brand', 'model', 'rate']);
 
         return response()->json(['success' => true, 'vehicles' => $vehicles]);

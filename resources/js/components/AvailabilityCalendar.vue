@@ -54,7 +54,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import api from '@/api'
 
 const props = defineProps({
@@ -70,12 +70,14 @@ const today = new Date()
 today.setHours(0, 0, 0, 0)
 const month = ref(new Date(today.getFullYear(), today.getMonth(), 1))
 const entries = ref([])
+const availabilityStatus = ref(props.vehicleStatus)
 const loading = ref(false)
 const saving = ref(false)
 const message = ref('')
 const isError = ref(false)
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 let requestId = 0
+let availabilityRefreshTimer = null
 
 const monthKey = computed(() => `${month.value.getFullYear()}-${String(month.value.getMonth() + 1).padStart(2, '0')}`)
 const monthTitle = computed(() => month.value.toLocaleDateString('en', { month: 'long', year: 'numeric' }))
@@ -114,7 +116,7 @@ function formatIsoDate(date) {
 }
 
 function canStartRental(iso) {
-  if (!iso || isError.value || loading.value || (props.mode !== 'admin' && props.vehicleStatus !== 'Available')) return false
+  if (!iso || isError.value || loading.value || (props.mode !== 'admin' && availabilityStatus.value !== 'Available')) return false
   const pickup = parseIsoDate(iso)
   const duration = Math.min(30, Math.max(1, Number(props.durationDays) || 1))
 
@@ -171,6 +173,7 @@ const fetchEntries = async () => {
     const prefix = props.mode === 'admin' ? '/admin' : '/user'
     const response = await api.get(`${prefix}/vehicles/${props.vehicleId}/availability`, { params: range })
     if (currentRequest === requestId) {
+      availabilityStatus.value = response.data.vehicle_status || props.vehicleStatus
       const outsideRange = entries.value.filter((entry) => entry.date < range.from || entry.date > range.to)
       entries.value = [...outsideRange, ...(response.data.entries || [])]
     }
@@ -187,10 +190,32 @@ const fetchEntries = async () => {
   }
 }
 
+watch(() => props.vehicleStatus, (status) => { availabilityStatus.value = status }, { immediate: true })
 watch(() => [props.vehicleId, props.mode, monthKey.value, props.durationDays], fetchEntries, { immediate: true })
-watch(() => [props.modelValue, props.durationDays, loading.value, validSelection.value], () => {
+watch(() => [props.modelValue, props.durationDays, loading.value, validSelection.value, availabilityStatus.value], () => {
   emit('availability-change', Boolean(!loading.value && props.modelValue && validSelection.value))
 }, { immediate: true })
+
+const refreshVisibleUserCalendar = () => {
+  if (props.mode === 'user' && !loading.value && document.visibilityState === 'visible') fetchEntries()
+}
+
+onMounted(() => {
+  if (props.mode !== 'user') return
+
+  // The booking modal is mounted only while the customer is choosing dates.
+  // Refresh it periodically so a scanned vehicle return releases dates without
+  // requiring the customer to reload the page.
+  availabilityRefreshTimer = window.setInterval(refreshVisibleUserCalendar, 5000)
+  window.addEventListener('focus', refreshVisibleUserCalendar)
+  document.addEventListener('visibilitychange', refreshVisibleUserCalendar)
+})
+
+onBeforeUnmount(() => {
+  if (availabilityRefreshTimer !== null) window.clearInterval(availabilityRefreshTimer)
+  window.removeEventListener('focus', refreshVisibleUserCalendar)
+  document.removeEventListener('visibilitychange', refreshVisibleUserCalendar)
+})
 
 const moveMonth = (amount) => {
   month.value = new Date(month.value.getFullYear(), month.value.getMonth() + amount, 1)

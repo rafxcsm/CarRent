@@ -500,6 +500,23 @@ class RentalController extends Controller
                 $rental->returned_at = now();
                 $rental->save();
             }
+
+            // A completed rental should release the vehicle for new bookings.
+            // Preserve an explicit maintenance status and any other active pickup.
+            $vehicle = $rental->vehicle;
+            if ($vehicle && strcasecmp((string) $vehicle->status, 'Rented') === 0) {
+                $anotherActivePickup = Rental::query()
+                    ->where('client_id', $rental->client_id)
+                    ->where('vehicle_id', $rental->vehicle_id)
+                    ->where('id', '!=', $rental->id)
+                    ->whereNotNull('qr_verified_at')
+                    ->whereNull('returned_at')
+                    ->exists();
+
+                if (!$anotherActivePickup) {
+                    $vehicle->update(['status' => 'Available']);
+                }
+            }
         }
 
         return response()->json([

@@ -230,7 +230,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onBeforeUnmount, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '@/api'
 import defaultCarImg from '@/assets/img/logocar.png.png'
@@ -245,6 +245,7 @@ const clientSubscription = ref(null)
 const business = ref(null)
 const loading = ref(false)
 const submitting = ref(false)
+let vehiclesRefreshTimer = null
 
 const showDetailsModal = ref(false)
 const showBookingModal = ref(false)
@@ -324,8 +325,21 @@ const fetchVehicles = async () => {
 }
 
 /* ================= LIFECYCLE ================= */
+const refreshVisibleVehicles = () => {
+  if (!loading.value && document.visibilityState === 'visible') fetchVehicles()
+}
+
 onMounted(() => {
   fetchVehicles()
+  vehiclesRefreshTimer = window.setInterval(refreshVisibleVehicles, 10000)
+  window.addEventListener('focus', refreshVisibleVehicles)
+  document.addEventListener('visibilitychange', refreshVisibleVehicles)
+})
+
+onBeforeUnmount(() => {
+  if (vehiclesRefreshTimer !== null) window.clearInterval(vehiclesRefreshTimer)
+  window.removeEventListener('focus', refreshVisibleVehicles)
+  document.removeEventListener('visibilitychange', refreshVisibleVehicles)
 })
 
 /* ================= MODALS ================= */
