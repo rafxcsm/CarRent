@@ -8,11 +8,17 @@
     <nav class="topbar-nav" aria-label="Customer navigation">
       <router-link to="/user/vehicles" :class="{ active: isActive('/user/vehicles') }">Vehicles</router-link>
       <router-link to="/user/receipts" :class="{ active: isActive('/user/receipts') }">My bookings</router-link>
+      <NotificationBell
+        v-if="isMobileApp"
+        class="mobile-notification-control"
+        audience="user"
+        show-label
+      />
     </nav>
 
     <div class="topbar-account profile-wrapper" ref="profileWrapper">
       <ThemeToggle />
-      <NotificationBell audience="user" />
+      <NotificationBell v-if="!isMobileApp" audience="user" />
       <img
         :src="profileImg"
         alt="Profile"
@@ -51,6 +57,7 @@ import logoImg from '@/assets/img/logocar.png.png'
 
 const route = useRoute()
 const router = useRouter()
+const isMobileApp = document.documentElement.classList.contains('drivora-mobile-app')
 
 const showProfileMenu = ref(false)
 const profileWrapper = ref(null)
@@ -337,6 +344,14 @@ watch(
   .topbar-nav {
     grid-column: 1 / -1;
     grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .topbar-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .topbar-nav a {
@@ -347,6 +362,11 @@ watch(
   .topbar-account {
     grid-column: 2;
     grid-row: 1;
+  }
+
+  .topbar-nav :deep(.mobile-notification-control) {
+    flex: 0 0 auto;
+    margin-left: auto;
   }
 
   .account-name {

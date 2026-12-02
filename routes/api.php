@@ -60,6 +60,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'admin', 'tenant.subscriptio
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
     Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/dashboard/rental-report', [DashboardController::class, 'rentalReport']);
 
     Route::get('/rentals', [RentalController::class, 'adminRentals']);
     Route::post('/rentals/{id}/resolve-maintenance', [RentalController::class, 'resolveMaintenance']);
@@ -95,6 +96,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'admin', 'tenant.subscriptio
 Route::prefix('super-admin')->middleware(['auth:sanctum', 'super.admin'])->group(function () {
     Route::post('/logout', [SuperAdminAuthController::class, 'logout']);
     Route::get('/dashboard', [SuperAdminDashboardController::class, 'index']);
+    Route::get('/dashboard/rental-report', [SuperAdminDashboardController::class, 'rentalReport']);
     Route::get('/clients', [SuperAdminClientController::class, 'index']);
     Route::get('/clients/{client}/report', [SuperAdminClientController::class, 'report']);
     Route::post('/clients', [SuperAdminClientController::class, 'store']);

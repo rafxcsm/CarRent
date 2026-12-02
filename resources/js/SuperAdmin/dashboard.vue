@@ -70,6 +70,8 @@
           </article>
         </section>
 
+        <RentalReportPanel endpoint="/super-admin/dashboard/rental-report" title="Cross-client rental and sales report" />
+
         <p class="data-footnote">Client rental records are separated. Monthly value is the sum of active plan prices; payment collections are recorded separately on the Clients page.</p>
       </template>
     </main>
@@ -81,6 +83,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '@/api'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import RentalReportPanel from '@/components/RentalReportPanel.vue'
 
 const router = useRouter()
 const loading = ref(true)

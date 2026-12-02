@@ -11,7 +11,7 @@
       <table v-else id="vehicleTable">
         <thead>
           <tr>
-            <th>Reg No</th>
+            <th>Plate Number</th>
             <th>Brand</th>
             <th>Color</th>
             <th>Model</th>
@@ -57,8 +57,8 @@
         <h2>{{ isEditMode ? 'Update Vehicle' : 'Add New Vehicle' }}</h2>
 
         <form @submit.prevent="saveVehicle">
-          <label>Reg. No:</label>
-          <input v-model="vehicleForm.reg_no" type="text" required />
+          <label>Plate Number (Registration No.):</label>
+          <input v-model="vehicleForm.reg_no" type="text" maxlength="255" placeholder="e.g. ABC 1234" required />
 
           <label>Brand:</label>
           <input v-model="vehicleForm.brand" type="text" required />

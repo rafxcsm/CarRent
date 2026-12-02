@@ -28,7 +28,7 @@ class VehicleController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'reg_no' => ['required', Rule::unique('vehicles', 'reg_no')->where('client_id', $request->user()->client_id)],
+            'reg_no' => ['required', 'string', 'max:255', Rule::unique('vehicles', 'reg_no')->where('client_id', $request->user()->client_id)],
             'brand'  => 'required',
             'color'  => 'required',
             'model'  => 'required',
@@ -60,7 +60,7 @@ class VehicleController extends Controller
         $vehicle = Vehicle::where('client_id', $request->user()->client_id)->findOrFail($id);
 
         $data = $request->validate([
-            'reg_no' => ['required', Rule::unique('vehicles', 'reg_no')->where('client_id', $request->user()->client_id)->ignore($vehicle->id)],
+            'reg_no' => ['required', 'string', 'max:255', Rule::unique('vehicles', 'reg_no')->where('client_id', $request->user()->client_id)->ignore($vehicle->id)],
             'brand'  => 'required',
             'color'  => 'required',
             'model'  => 'required',

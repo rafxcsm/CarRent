@@ -7,10 +7,32 @@ use App\Models\Client;
 use App\Models\Rental;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Support\RentalPeriodReport;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class SuperAdminDashboardController extends Controller
 {
+    public function rentalReport(Request $request, RentalPeriodReport $report)
+    {
+        $validated = $request->validate([
+            'from' => ['required', 'date_format:Y-m-d'],
+            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+
+        $from = Carbon::createFromFormat('Y-m-d', $validated['from'])->startOfDay();
+        $to = Carbon::createFromFormat('Y-m-d', $validated['to'])->endOfDay();
+        if ($from->diffInDays($to) > 365) {
+            return response()->json(['message' => 'Choose a report period of one year or less.'], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $report->forRange($from, $to),
+        ]);
+    }
+
     public function index()
     {
         Client::query()->get()->each->refreshSubscriptionStatus();

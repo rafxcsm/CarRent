@@ -2,6 +2,7 @@
   <div ref="root" class="notification-root">
     <button
       class="notification-trigger"
+      :class="{ 'with-label': showLabel }"
       type="button"
       aria-label="Notifications"
       :aria-expanded="isOpen"
@@ -10,6 +11,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
       </svg>
+      <span v-if="showLabel" class="notification-label">Notifications</span>
       <span v-if="unreadCount" class="notification-count">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
     </button>
 
@@ -67,6 +69,7 @@ import api from '@/api'
 
 const props = defineProps({
   audience: { type: String, required: true, validator: value => ['admin', 'user'].includes(value) },
+  showLabel: { type: Boolean, default: false },
 })
 
 const router = useRouter()
@@ -172,6 +175,8 @@ onBeforeUnmount(() => {
 <style scoped>
 .notification-root { position: relative; display: inline-flex; align-items: center; }
 .notification-trigger { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line-subtle); border-radius: 50%; background: var(--surface-card); color: var(--text-secondary); cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease; }
+.notification-trigger.with-label { width: auto; min-width: 40px; grid-auto-flow: column; gap: 7px; padding: 0 11px; border-color: var(--blue-border); border-radius: 11px; background: var(--blue-soft); color: var(--blue-ink); }
+.notification-label { font-size: .78rem; font-weight: 700; white-space: nowrap; }
 .notification-trigger:hover { background: var(--blue-soft); color: var(--blue-ink); border-color: var(--blue); }
 .notification-trigger svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .notification-count { position: absolute; top: -4px; right: -5px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; border: 2px solid var(--surface-card); border-radius: 99px; background: #e64e63; color: #fff; font-size: .65rem; font-weight: 800; line-height: 1; }

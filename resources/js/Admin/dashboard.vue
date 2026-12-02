@@ -68,6 +68,8 @@
             <p class="chart-note">A quick view of approved, pending, and denied customer requests.</p>
           </article>
         </div>
+
+        <RentalReportPanel endpoint="/admin/dashboard/rental-report" title="Rental and sales report" />
       </section>
     </main>
   </div>
@@ -76,6 +78,7 @@
 <script setup>
 import { computed, ref, onMounted } from 'vue'
 import api from '@/api'
+import RentalReportPanel from '@/components/RentalReportPanel.vue'
 
 const dashboard = ref({ stats: [], client: null, bookings: { approved: 0, pending: 0, denied: 0 } })
 const loading = ref(true)

@@ -110,6 +110,11 @@
             </li>
 
             <li>
+              <strong>Plate Number:</strong>
+              {{ selectedVehicle.reg_no || 'Not provided' }}
+            </li>
+
+            <li>
               <strong>Status:</strong>
               {{ selectedVehicle.status }}
             </li>
